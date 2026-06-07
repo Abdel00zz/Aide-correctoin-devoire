@@ -10,6 +10,7 @@
 
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Latin Modern Roman", "KaTeX_Main", "Tex Gyre Termes", "STIX Two Text", Georgia, "Times New Roman", serif;
 }
 
 @layer base {
@@ -18,27 +19,68 @@
   }
 }
 
-/* Print specific styles to remove UI and adjust layout */
+/* ---------------------------------------------------------------------------
+   Document « façon LaTeX » : corps en serif type Computer Modern, rendu
+   typographique soigné (ligatures, espacement) pour un aperçu élégant et aéré.
+   --------------------------------------------------------------------------- */
+.doc-latex {
+  font-family: var(--font-serif);
+  font-feature-settings: "liga" 1, "kern" 1;
+  text-rendering: optimizeLegibility;
+  line-height: 1.5;
+  color: #1a1a1a;
+}
+.doc-latex .katex {
+  font-size: 1.04em;
+}
+.doc-latex table {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fade-in 0.25s ease-out; }
+
+/* ---------------------------------------------------------------------------
+   Impression : rendu compact qui exploite pleinement les marges haute/basse
+   et latérales définies par l'utilisateur.
+   --------------------------------------------------------------------------- */
 @media print {
   @page {
-    /* Set from React dynamically by a style injection, but default here */
-    margin: 12mm;
-  }
-  
-  body {
-    background-color: white !important;
+    margin: 12mm; /* surchargé dynamiquement par React via @page size/margin */
   }
 
-  .no-print {
-    display: none !important;
+  html, body {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  .page-break-inside-avoid {
-    break-inside: avoid;
+  .no-print { display: none !important; }
+
+  /* La feuille occupe toute la largeur utile, sans cadre ni ombre écran. */
+  main { border: 0 !important; box-shadow: none !important; min-height: 0 !important; }
+  .sheet-container { overflow: visible !important; transform: none !important; }
+
+  .doc-latex {
+    /* Annule le padding écran : l'espace est géré par les marges @page. */
+    padding: 0 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    transform: none !important;
   }
 
-  /* Make sure the math renders cleanly and doesn't get clipped */
-  .katex-display {
-    page-break-inside: avoid;
-  }
+  /* Compacité d'impression : interlignes resserrés sans toucher l'écran. */
+  .doc-latex { line-height: 1.32; }
+  .doc-latex table { width: 100%; }
+
+  /* Évite les coupures disgracieuses. */
+  tr, .break-inside-avoid { break-inside: avoid; }
+  thead { display: table-header-group; } /* répète l'entête sur chaque page */
+  .katex-display { break-inside: avoid; }
+
+  /* Force la fidélité des couleurs de fond (bandes, entêtes, badges). */
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }

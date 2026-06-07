@@ -13,24 +13,11 @@ export interface Exercise {
   questions: Question[];
 }
 
-export interface ConseilBloc {
-  t: string;
-  c: string;
-}
-
-export interface Conseil {
-  titre?: string;
-  blocs?: ConseilBloc[];
-  erreurs?: string[];
-  strategie?: string;
-}
-
 export interface ExamData {
   examen?: string;
   matiere?: string;
   session?: string;
   exercices: Exercise[];
-  conseils?: Conseil;
 }
 
 export interface Devoir {
@@ -47,6 +34,7 @@ export interface Settings {
   show: Record<ColKey, boolean>;
   cols: ColKey[];
   colWidths: Record<ColKey, number>;
+  colLabels: Record<ColKey, string>;
   fuse: boolean;
   editMode: boolean;
   typography: {

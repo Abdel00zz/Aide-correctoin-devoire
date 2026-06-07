@@ -6,18 +6,13 @@ interface ExerciseBadgeProps {
   kind: TitleKind;
   number: string;
   colors: DocColors;
-  /** Variante verticale (bandeau de gauche du mode fusionné). */
   vertical?: boolean;
 }
 
-/**
- * Pastille typographique pour un exercice ou un problème.
- * - Horizontale : "EXERCICE | N" pour l'en-tête des tableaux séparés.
- * - Verticale : texte orienté bas→haut, propre et centré, pour le bandeau fusionné.
- */
 export function ExerciseBadge({ kind, number, colors, vertical }: ExerciseBadgeProps) {
   if (kind === "none") return null;
-  const label = kind === "probleme" ? "Problème" : "Exercice";
+
+  const label = kind === "probleme" ? "Probleme" : "Exercice";
   const displayLabel = label.toUpperCase();
   const badgeVars = {
     "--badge-head": colors.head,
@@ -27,7 +22,7 @@ export function ExerciseBadge({ kind, number, colors, vertical }: ExerciseBadgeP
   if (vertical) {
     return (
       <span
-        className="print-badge inline-grid min-w-[2.8rem] overflow-hidden rounded-sm border border-white/25 shadow-[0_1px_1px_rgba(0,0,0,0.1)] select-none"
+        className="print-badge print-badge-vertical inline-grid min-w-[2.8rem] overflow-hidden rounded-sm border border-white/25 shadow-[0_1px_1px_rgba(0,0,0,0.1)] select-none"
         aria-label={number ? `${label} ${number}` : label}
         style={{
           ...badgeVars,
@@ -54,24 +49,20 @@ export function ExerciseBadge({ kind, number, colors, vertical }: ExerciseBadgeP
 
   return (
     <span
-      className="print-badge inline-flex items-stretch rounded-sm overflow-hidden select-none align-middle shadow-[0_1px_1px_rgba(0,0,0,0.08)]"
+      className="print-badge print-badge-horizontal inline-flex items-center rounded-sm overflow-hidden select-none align-middle shadow-[0_6px_14px_rgba(59,130,246,0.24)]"
       aria-label={number ? `${label} ${number}` : label}
-      style={badgeVars}
+      style={{
+        ...badgeVars,
+        color: "#fff",
+        backgroundColor: colors.accent,
+      }}
     >
       <span
-        className="print-badge-label inline-flex items-center font-mono text-[8px] font-bold uppercase tracking-[0.1em] px-1.5 py-0.5 leading-none"
-        style={{ color: "#fff", backgroundColor: colors.head }}
+        className="print-badge-label inline-flex items-center font-mono text-[10.5px] font-bold uppercase tracking-[0.02em] px-3 py-2 leading-none"
+        style={{ color: "#fff", backgroundColor: colors.accent }}
       >
-        {displayLabel}
+        {displayLabel}{number ? ` ${number}` : ""}
       </span>
-      {number && (
-        <span
-          className="print-badge-number inline-flex items-center justify-center font-mono text-[10.5px] font-bold px-1.5 py-0.5 leading-none min-w-[1.35rem]"
-          style={{ color: "#fff", backgroundColor: colors.accent }}
-        >
-          {number}
-        </span>
-      )}
     </span>
   );
 }

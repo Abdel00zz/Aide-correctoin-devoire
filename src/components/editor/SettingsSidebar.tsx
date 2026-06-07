@@ -1,5 +1,5 @@
 import React from "react";
-import { FileJson, Settings2, ArrowUp, ArrowDown } from "lucide-react";
+import { FileJson, Settings2, ArrowUp, ArrowDown, ChevronLeft, PanelLeftOpen } from "lucide-react";
 import { ExamData, Settings } from "../../types";
 import { DocColors, PresetName, DensityName, COL_META, COLOR_PRESETS } from "../../config/presets";
 import { GridStyle } from "../../utils/gridStyles";
@@ -46,9 +46,11 @@ interface SettingsSidebarProps {
   resetAllStyles: () => void;
   autoFit: (pages: number) => void;
   scaleStatus: string;
+  onToggleSidebar: () => void;
 }
 
 const GRID_STYLES: { key: GridStyle; label: string }[] = [
+  { key: "softtech", label: "Soft Tech" },
   { key: "training", label: "Formation IBM" },
   { key: "classic", label: "Classique" },
   { key: "minimalist", label: "Épuré (S.V.)" },
@@ -57,6 +59,7 @@ const GRID_STYLES: { key: GridStyle; label: string }[] = [
 ];
 
 const PRESET_BUTTONS: { key: PresetName; label: string }[] = [
+  { key: "softtech", label: "Soft Tech" },
   { key: "terracotta", label: "Terracotta" },
   { key: "encre", label: "Encre & Ardoise" },
   { key: "foret", label: "Forêt" },
@@ -68,7 +71,7 @@ export function SettingsSidebar(props: SettingsSidebarProps) {
   const {
     isOpen, activeTab, setActiveTab, data, jsonText, jsonError, onJsonChange, moveExo,
     settings, setSettings, colors, setColors, gridStyle, setGridStyle,
-    applyPreset, applyDensity, resetAllStyles, autoFit, scaleStatus,
+    applyPreset, applyDensity, resetAllStyles, autoFit, scaleStatus, onToggleSidebar,
   } = props;
   const ty = settings.typography;
   const setTy = (patch: Partial<Settings["typography"]>) =>
@@ -77,15 +80,38 @@ export function SettingsSidebar(props: SettingsSidebarProps) {
   const tabBtn = (tab: "json" | "appearance") =>
     `flex-1 py-3 text-xs uppercase tracking-wider font-mono font-semibold transition-colors ${activeTab === tab ? "text-ibm-blue border-b-2 border-ibm-blue" : "text-ibm-gray-80 hover:text-ibm-gray-100"}`;
 
+  if (!isOpen) {
+    return (
+      <aside className="no-print w-12 flex-shrink-0 transition-all duration-300 ease-in-out">
+        <button
+          onClick={onToggleSidebar}
+          className="sticky top-24 flex h-[calc(100vh-120px)] w-12 flex-col items-center justify-start gap-2 border border-ibm-gray-20 bg-white px-2 py-4 text-ibm-gray-100 shadow-sm hover:border-ibm-blue hover:text-ibm-blue"
+          title="Afficher le panneau"
+        >
+          <PanelLeftOpen size={17} />
+          <span className="[writing-mode:vertical-rl] rotate-180 font-mono text-[11px] font-bold uppercase tracking-wider">Panneau</span>
+        </button>
+      </aside>
+    );
+  }
+
   return (
-    <aside className={`no-print flex-shrink-0 transition-all duration-300 ease-in-out ${isOpen ? "w-96" : "w-0 opacity-0 overflow-hidden"}`}>
+    <aside className="no-print w-96 flex-shrink-0 transition-all duration-300 ease-in-out">
       <div className="bg-white border border-ibm-gray-20 rounded-sm shadow-sm sticky top-24 max-h-[calc(100vh-120px)] flex flex-col">
-        <div className="flex items-center border-b border-ibm-gray-20 bg-ibm-gray-10/50">
+        <div className="flex items-center gap-1 border-b border-ibm-gray-20 bg-ibm-gray-10/50 pr-1.5">
           <button className={tabBtn("json")} onClick={() => setActiveTab("json")}>
             <FileJson size={14} className="inline mr-1.5 mb-0.5" /> Contenu
           </button>
           <button className={tabBtn("appearance")} onClick={() => setActiveTab("appearance")}>
             <Settings2 size={14} className="inline mr-1.5 mb-0.5" /> Apparence
+          </button>
+          <button
+            onClick={onToggleSidebar}
+            className="ml-1 flex h-8 items-center gap-1 border border-ibm-gray-20 bg-white px-2 font-mono text-[10px] font-bold uppercase tracking-wider text-ibm-gray-80 hover:border-ibm-blue hover:text-ibm-blue"
+            title="Masquer le panneau"
+          >
+            <ChevronLeft size={14} />
+            Masquer
           </button>
         </div>
 

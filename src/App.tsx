@@ -7,13 +7,12 @@ import { ImportModal } from "./components/ImportModal";
 import { EditorHeader } from "./components/editor/EditorHeader";
 import { SettingsSidebar } from "./components/editor/SettingsSidebar";
 import { DocumentSheet } from "./components/editor/DocumentSheet";
-import { ChevronLeft, Menu } from "lucide-react";
 import {
   DEFAULT_SETTINGS, DEFAULT_COLORS, DocColors, COLOR_PRESETS, PresetName,
-  DENSITY_MAP, DensityName, DEFAULT_COL_WIDTHS,
+  DENSITY_MAP, DensityName, DEFAULT_COL_WIDTHS, COL_META,
 } from "./config/presets";
 import { GridStyle } from "./utils/gridStyles";
-import { useDevoirs } from "./hooks/useDevoirs";
+import { stripUnsupportedSections, useDevoirs } from "./hooks/useDevoirs";
 import { useAutoFit } from "./hooks/useAutoFit";
 import { APPEARANCE_STORAGE_KEY, defaultAppearanceState, loadAppearanceState, saveAppearanceState } from "./utils/appearanceStorage";
 
@@ -63,7 +62,10 @@ export default function App() {
   }, [resetFit]);
 
   // --- Style presets ---
-  const applyPreset = (name: PresetName) => setColors({ ...COLOR_PRESETS[name], zebraOn: true });
+  const applyPreset = (name: PresetName) => {
+    setColors({ ...COLOR_PRESETS[name], zebraOn: true });
+    if (name === "softtech") setGridStyle("softtech");
+  };
 
   const applyDensity = (name: DensityName) => {
     setSettings((p) => ({ ...p, typography: { ...p.typography, density: name, ...DENSITY_MAP[name] } }));
@@ -71,16 +73,17 @@ export default function App() {
   };
 
   const resetAllStyles = () => {
-    setGridStyle("training");
+    setGridStyle("softtech");
     setColors(DEFAULT_COLORS);
-    setSettings((p) => ({ ...p, fuse: false, printTextMode: "color", colWidths: { ...DEFAULT_COL_WIDTHS }, typography: { density: "confort", ...DENSITY_MAP.confort } }));
+    setSettings((p) => ({ ...p, fuse: true, printTextMode: "color", colWidths: { ...DEFAULT_COL_WIDTHS }, colLabels: { ...COL_META }, typography: { density: "confort", ...DENSITY_MAP.confort } }));
     resetFit();
   };
 
   // --- Persist edits back to the selected devoir ---
   const persist = (next: ExamData) => {
     if (!selectedDevoirId) return;
-    saveDevoirs(devoirs.map((d) => (d.id === selectedDevoirId ? { ...d, data: next, name: next.examen || d.name } : d)));
+    const clean = stripUnsupportedSections(next);
+    saveDevoirs(devoirs.map((d) => (d.id === selectedDevoirId ? { ...d, data: clean, name: clean.examen || d.name } : d)));
   };
 
   const parseJson = (text: string) => {
@@ -88,9 +91,10 @@ export default function App() {
     if (parseDebounceRef.current) clearTimeout(parseDebounceRef.current);
     parseDebounceRef.current = setTimeout(() => {
       try {
-        const parsed = JSON.parse(text);
+        const parsed = stripUnsupportedSections(JSON.parse(text));
         if (!parsed.exercices) throw new Error("Clé 'exercices' manquante");
         setData(parsed);
+        setJsonText(JSON.stringify(parsed, null, 2));
         setJsonError("");
         persist(parsed);
       } catch (e: any) {
@@ -100,10 +104,11 @@ export default function App() {
   };
 
   const syncJsonFromState = (next: ExamData) => {
-    setData(next);
-    setJsonText(JSON.stringify(next, null, 2));
+    const clean = stripUnsupportedSections(next);
+    setData(clean);
+    setJsonText(JSON.stringify(clean, null, 2));
     setJsonError("");
-    persist(next);
+    persist(clean);
   };
 
   const handleDownload = () => {
@@ -119,8 +124,9 @@ export default function App() {
     const dev = devoirs.find((d) => d.id === id);
     if (!dev) return;
     setSelectedDevoirId(id);
-    setData(dev.data);
-    setJsonText(JSON.stringify(dev.data, null, 2));
+    const clean = stripUnsupportedSections(dev.data);
+    setData(clean);
+    setJsonText(JSON.stringify(clean, null, 2));
     setJsonError("");
     resetFit();
   };
@@ -153,6 +159,9 @@ export default function App() {
     [ex[i], ex[target]] = [ex[target], ex[i]];
     syncJsonFromState({ ...data, exercices: ex });
   };
+  const updateColLabel = (key: ColKey, value: string) => {
+    setSettings((p) => ({ ...p, colLabels: { ...p.colLabels, [key]: value.trim() || COL_META[key] } }));
+  };
 
   return (
     <div className="min-h-screen bg-ibm-gray-10 font-sans text-ibm-gray-90">
@@ -160,7 +169,13 @@ export default function App() {
       <ImportModal
         isOpen={isImportOpen}
         onClose={() => setIsImportOpen(false)}
-        onImport={(parsed, raw) => { setData(parsed); setJsonText(raw); setJsonError(""); persist(parsed); }}
+        onImport={(parsed) => {
+          const clean = stripUnsupportedSections(parsed);
+          setData(clean);
+          setJsonText(JSON.stringify(clean, null, 2));
+          setJsonError("");
+          persist(clean);
+        }}
         currentJsonText={jsonText}
       />
 
@@ -204,16 +219,8 @@ export default function App() {
               resetAllStyles={resetAllStyles}
               autoFit={autoFit}
               scaleStatus={scaleStatus}
+              onToggleSidebar={() => setIsSidebarOpen((v) => !v)}
             />
-
-            <button
-              className="no-print fixed bottom-6 z-50 bg-ibm-gray-100 text-white shadow-xl px-4 py-2.5 rounded-full flex items-center justify-center gap-2 border border-ibm-gray-80 text-xs font-mono tracking-wider uppercase transition-all duration-300 ease-in-out cursor-pointer hover:bg-ibm-blue active:scale-95 select-none"
-              style={{ left: isSidebarOpen ? "408px" : "24px" }}
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              title={isSidebarOpen ? "Masquer le panneau" : "Afficher le panneau"}
-            >
-              {isSidebarOpen ? <><ChevronLeft size={15} /><span>Masquer</span></> : <><Menu size={15} /><span>Panneau</span></>}
-            </button>
 
             <main className="flex-1 bg-white border border-ibm-gray-20 shadow-sm min-h-[800px] relative shrink-0">
               <DocumentSheet
@@ -229,7 +236,7 @@ export default function App() {
                 updateExo={updateExo}
                 updateQuestion={updateQuestion}
                 moveExo={moveExo}
-                onChangeData={syncJsonFromState}
+                updateColLabel={updateColLabel}
               />
             </main>
           </div>

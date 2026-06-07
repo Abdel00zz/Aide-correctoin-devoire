@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -9,6 +10,7 @@
   --color-ibm-gray-100: #161616;
 
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-soft: "Fira Sans", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --font-serif: "Latin Modern Roman", "KaTeX_Main", "Tex Gyre Termes", "STIX Two Text", Georgia, "Times New Roman", serif;
 }
@@ -36,15 +38,155 @@
 .doc-latex table {
   font-variant-numeric: tabular-nums;
 }
+/* Les formules longues ne débordent jamais d'une cellule : on autorise le
+   retour à la ligne plutôt qu'un dépassement horizontal qui casse la grille. */
+.doc-latex td .katex,
+.doc-latex td .katex-display {
+  white-space: normal;
+}
+.doc-latex td,
+.doc-latex th {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 
-/* Apercu ecran du mode d'impression noir & blanc. */
+.doc-latex.grid-style-softtech {
+  font-family: var(--font-soft);
+  color: var(--doc-head, #334155);
+  background-color: var(--soft-page-bg, #fbf6ec);
+}
+.doc-latex.grid-style-softtech .katex {
+  font-family: "KaTeX_Main", "Latin Modern Roman", serif;
+}
+.doc-latex.grid-style-softtech .softtech-table {
+  border: 1px solid var(--soft-frame, #e2d6c7);
+  box-shadow: none;
+}
+.doc-latex.grid-style-softtech .softtech-card,
+.doc-latex.grid-style-softtech .softtech-fused {
+  border: 0;
+  border-radius: 0;
+}
+.doc-latex.grid-style-softtech .softtech-fused {
+  padding: 0;
+}
+.doc-latex.grid-style-softtech .softtech-th {
+  font-family: var(--font-soft);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background-color: var(--soft-head-bg, #f6efe3) !important;
+  color: var(--doc-head, #516070) !important;
+}
+.doc-latex.grid-style-softtech .softtech-td {
+  font-family: var(--font-soft);
+  font-weight: 300;
+  border-color: var(--soft-grid, #e9dfd2) !important;
+}
+.doc-latex.grid-style-softtech .softtech-td:nth-child(1),
+.doc-latex.grid-style-softtech .softtech-td:nth-child(2) {
+  vertical-align: middle;
+}
+.doc-latex.grid-style-softtech .softtech-td:nth-child(2) {
+  text-align: center;
+  color: var(--doc-accent, #3b82f6);
+  font-weight: 600;
+}
+.doc-latex.grid-style-softtech .softtech-td:nth-child(4) {
+  background-clip: padding-box;
+}
+.doc-latex.grid-style-softtech .softtech-checker-box {
+  background-color: var(--soft-intro-bg, #fff7e8) !important;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--soft-checker, #d8cdbb) 34%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--soft-checker, #d8cdbb) 34%, transparent) 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size: 22px 22px;
+}
+.doc-latex.grid-style-softtech .print-intro.softtech-checker-box {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-frame, #e2d6c7) 54%, transparent);
+}
+.doc-latex.grid-style-softtech .softtech-card + .softtech-card {
+  margin-top: 2rem;
+}
+.doc-latex.grid-style-softtech .print-badge {
+  border: 0;
+  border-radius: 7px;
+}
+.doc-latex.grid-style-softtech .print-badge-horizontal {
+  min-height: 40px;
+}
+.doc-latex.grid-style-softtech .print-badge-horizontal .print-badge-label {
+  min-width: 106px;
+  justify-content: center;
+}
+.doc-latex.grid-style-softtech .print-badge-vertical {
+  border-radius: 7px;
+  min-height: 64px;
+}
+.doc-latex.grid-style-softtech .print-exercise-header {
+  min-height: 88px;
+}
+
+@media screen and (max-width: 760px) {
+  .doc-latex.grid-style-softtech {
+    min-width: 0 !important;
+    padding: 1rem !important;
+  }
+  .doc-latex.grid-style-softtech table,
+  .doc-latex.grid-style-softtech thead,
+  .doc-latex.grid-style-softtech tbody,
+  .doc-latex.grid-style-softtech tr,
+  .doc-latex.grid-style-softtech th,
+  .doc-latex.grid-style-softtech td {
+    display: block;
+    width: 100% !important;
+  }
+  .doc-latex.grid-style-softtech thead {
+    display: none;
+  }
+  .doc-latex.grid-style-softtech tr {
+    border-bottom: 1px solid #dbeafe;
+    padding: 0.75rem 0;
+  }
+  .doc-latex.grid-style-softtech td {
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    padding: 0.45rem 1rem !important;
+  }
+  .doc-latex.grid-style-softtech td:nth-child(1)::before { content: "QUESTION : "; }
+  .doc-latex.grid-style-softtech td:nth-child(2)::before { content: "BAREME : "; }
+  .doc-latex.grid-style-softtech td:nth-child(3)::before { content: "TECHNIQUE : "; }
+  .doc-latex.grid-style-softtech td:nth-child(4)::before { content: "RESULTAT : "; }
+  .doc-latex.grid-style-softtech td::before {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: #64748b;
+    font: 600 0.7rem/1 var(--font-soft);
+    letter-spacing: 0.04em;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Aperçu écran du mode « Noir & blanc » : on reproduit fidèlement le rendu
+   papier monochrome (pastilles détourées, aucun aplat) pour que ce que voit
+   l'utilisateur corresponde exactement à l'impression.
+   --------------------------------------------------------------------------- */
 .doc-latex.print-mode-bw,
 .doc-latex.print-mode-bw * {
   color: #161616 !important;
 }
 .doc-latex.print-mode-bw .print-badge {
-  border-color: #161616 !important;
+  background: transparent !important;
+  border: 1px solid #161616 !important;
   box-shadow: none !important;
+}
+.doc-latex.print-mode-bw .print-badge-label,
+.doc-latex.print-mode-bw .print-badge-number {
+  background: transparent !important;
+  color: #161616 !important;
+}
+.doc-latex.print-mode-bw .print-badge-number {
+  border-left: 1px solid #161616 !important;
 }
 
 @keyframes fade-in {
@@ -54,8 +196,11 @@
 .animate-fade-in { animation: fade-in 0.25s ease-out; }
 
 /* ---------------------------------------------------------------------------
-   Impression : rendu compact qui exploite pleinement les marges haute/basse
-   et latérales définies par l'utilisateur.
+   Impression : le rendu papier doit refléter exactement l'aperçu écran
+   (« branchement » fidèle aperçu → impression). Deux modes :
+     • Coloré      → on conserve tous les fonds, pastilles et accents (WYSIWYG).
+     • Noir & blanc → document monochrome, filets francs, pastilles détourées.
+   Dans les deux cas, les tableaux sont tracés nettement et régulièrement.
    --------------------------------------------------------------------------- */
 @media print {
   @page {
@@ -70,6 +215,12 @@
 
   .no-print { display: none !important; }
 
+  /* Restitution exacte des couleurs et fonds choisis sur le papier. */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   /* La feuille occupe toute la largeur utile, sans cadre ni ombre écran. */
   main { border: 0 !important; box-shadow: none !important; min-height: 0 !important; }
   .sheet-container { overflow: visible !important; transform: none !important; }
@@ -80,88 +231,98 @@
     min-width: 0 !important;
     width: 100% !important;
     transform: none !important;
+    line-height: 1.32 !important;
   }
-
-  /* Compacité d'impression : interlignes resserrés sans toucher l'écran. */
-  .doc-latex { line-height: 1.32; }
-  .doc-latex table { width: 100% !important; }
-
-  /* Cadres plus fins et homogènes (évite l'effet « trop gras » en fusionné). */
-  .doc-latex table,
-  .doc-latex th,
-  .doc-latex td { border-color: #bfbfbf !important; }
-  .doc-latex th,
-  .doc-latex td { border-width: 0.5px; }
-
-  /* Impression ouverte : pas de cadre gris exterieur, seulement la grille utile. */
-  .doc-latex * {
-    box-shadow: none !important;
+  .doc-latex.grid-style-softtech {
+    background: var(--soft-page-bg, #fbf6ec) !important;
+    color: var(--doc-head, #334155) !important;
+    font-family: var(--font-soft) !important;
+  }
+  .doc-latex.grid-style-softtech .softtech-card,
+  .doc-latex.grid-style-softtech .print-fused-wrapper {
     border-radius: 0 !important;
-  }
-  .doc-latex table {
-    border: 0 !important;
     box-shadow: none !important;
-    overflow: visible !important;
+  }
+  .doc-latex.grid-style-softtech table,
+  .doc-latex.grid-style-softtech thead,
+  .doc-latex.grid-style-softtech tbody,
+  .doc-latex.grid-style-softtech tr,
+  .doc-latex.grid-style-softtech th,
+  .doc-latex.grid-style-softtech td {
+    display: revert;
+  }
+
+  /* On retire uniquement la profondeur « écran » (ombres) : les vrais filets
+     et fonds du document, eux, sont préservés. */
+  .doc-latex *,
+  .doc-latex table { box-shadow: none !important; }
+
+  /* ===========================================================
+     TABLEAUX — grille nette, régulière et bien tracée.
+     On supprime les filets sous-pixel (0.35px) qui disparaissent
+     à l'impression au profit de traits francs et homogènes.
+     =========================================================== */
+  .doc-latex table {
+    width: 100% !important;
+    margin: 0 !important;
+    border-collapse: collapse !important;
     page-break-inside: auto !important;
     break-inside: auto !important;
   }
+  /* Filets internes : gris franc, lisible sur toute imprimante. */
   .doc-latex th,
   .doc-latex td {
-    border-color: #d8d8d8 !important;
-    border-width: 0.35px !important;
+    border-color: #8d8d8d !important;
   }
-  .doc-latex thead th {
-    border-top: 0 !important;
-    border-bottom-color: #8d8d8d !important;
+  /* Cadre extérieur des tableaux encadrés : trait plus appuyé. */
+  .doc-latex table {
+    border-color: #6f6f6f !important;
   }
-  .doc-latex table tr > :first-child { border-left: 0 !important; }
-  .doc-latex table tr > :last-child { border-right: 0 !important; }
-  .doc-latex table tbody:last-of-type tr:last-child > * { border-bottom: 0 !important; }
-
-  /* Accents latéraux discrets à l'impression. */
-  .doc-latex [class*="border-l-"] { border-left-width: 2px !important; }
-
-  /* Évite les coupures disgracieuses. */
-  tr, .break-inside-avoid { break-inside: avoid; }
-  thead { display: table-header-group; } /* répète l'entête sur chaque page */
-  .katex-display { break-inside: avoid; }
-
-  /* Continuite avancee : les exercices et tableaux peuvent couler sur plusieurs pages. */
-  table, tbody, tr, td, th, .break-inside-avoid {
-    page-break-inside: auto !important;
-    break-inside: auto !important;
+  .doc-latex.grid-style-softtech table {
+    border-color: var(--soft-frame, #e2d6c7) !important;
   }
+  .doc-latex.grid-style-softtech th,
+  .doc-latex.grid-style-softtech td {
+    border-color: var(--soft-grid, #e9dfd2) !important;
+  }
+  .doc-latex.grid-style-softtech th::before,
+  .doc-latex.grid-style-softtech td::before {
+    content: none !important;
+    display: none !important;
+  }
+  .doc-latex thead th { border-top: 0 !important; }
+  .doc-latex tbody { border-top: 0 !important; }
+
+  /* Pagination soignée : entête de tableau répété, pas de coupe disgracieuse. */
+  thead { display: table-header-group; }
   tfoot { display: table-footer-group; }
-  .katex-display,
+  tr, .print-note-row, .break-inside-avoid { break-inside: avoid; }
+  .katex-display { break-inside: avoid; }
   .doc-latex h1,
   .doc-latex h2,
-  .doc-latex h3 {
+  .doc-latex h3,
+  .print-exercise-header {
     break-inside: avoid;
     page-break-after: avoid;
   }
 
-  /* Anti-vide autour des tableaux : le print utilise un flux compact dedie. */
-  .doc-latex {
-    line-height: 1.22 !important;
-  }
+  /* ===========================================================
+     COMPACITÉ D'IMPRESSION (indépendante de l'aperçu écran).
+     =========================================================== */
   .print-doc-header {
-    padding-bottom: 5px !important;
-    margin-bottom: 7px !important;
+    border-bottom: 0 !important;
+    padding-bottom: 4px !important;
+    margin-bottom: 8px !important;
     gap: 6px !important;
   }
-  .print-exercise-list {
-    display: block !important;
-    gap: 0 !important;
-  }
+  .print-exercise-list { display: block !important; gap: 0 !important; }
   .print-exercise {
     margin: 0 0 6px !important;
     padding-top: 4px !important;
     break-inside: auto !important;
     page-break-inside: auto !important;
   }
-  .print-exercise:first-child {
-    padding-top: 0 !important;
-  }
+  .print-exercise:first-child { padding-top: 0 !important; }
   .print-exercise-header {
     padding: 3px 7px !important;
     margin-bottom: 2px !important;
@@ -172,25 +333,34 @@
     font-weight: 700 !important;
     line-height: 1.1 !important;
   }
-  .print-intro {
+  .doc-latex:not(.grid-style-softtech) .print-intro {
     margin: 0 0 2px !important;
-    padding: 3px 7px !important;
+    padding: 3px 9px !important;
     font-size: 1.03em !important;
-    line-height: 1.16 !important;
-    border-left-width: 1.5px !important;
+    line-height: 1.18 !important;
+  }
+  .doc-latex.grid-style-softtech .print-intro {
+    margin: 0 !important;
+    font-size: 1.04em !important;
+    line-height: 1.24 !important;
   }
   .print-fused-wrapper {
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
   }
-  .doc-latex table {
-    margin: 0 !important;
+  .doc-latex:not(.grid-style-softtech) th,
+  .doc-latex:not(.grid-style-softtech) td {
+    padding-top: 2.6px !important;
+    padding-bottom: 2.6px !important;
   }
-  .doc-latex th,
-  .doc-latex td {
-    padding-top: 2.5px !important;
-    padding-bottom: 2.5px !important;
+  .doc-latex.grid-style-softtech th {
+    padding: var(--doc-head-pad, 5px) 8px !important;
+    font-size: var(--doc-th-fs, 9.5px) !important;
+    line-height: 1.15 !important;
+  }
+  .doc-latex.grid-style-softtech td {
+    line-height: 1.34 !important;
   }
   .print-note-row td,
   td.print-note-row {
@@ -198,56 +368,26 @@
     padding-bottom: 2px !important;
   }
 
-  /* Force la fidélité des couleurs de fond (bandes, entêtes, badges). */
-  /* Print sans aplats : papier blanc, accents uniquement par texte et filets. */
-  .doc-latex,
-  .doc-latex * {
-    background: transparent !important;
-    background-color: transparent !important;
-  }
-  .print-doc-header,
-  .print-exercise-header,
-  .print-intro {
-    background: transparent !important;
-    background-color: transparent !important;
-  }
-  .print-doc-header {
-    border-bottom-color: currentColor !important;
-  }
-  .print-exercise-header {
-    border-left-color: currentColor !important;
-  }
-  .print-intro {
-    color: #262626 !important;
-  }
-  .print-badge {
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    outline: 0 !important;
-    text-decoration: none !important;
-  }
-  .print-badge-label {
-    background: transparent !important;
-    color: var(--badge-head, #161616) !important;
-    text-decoration: none !important;
-  }
-  .print-badge-number {
-    background: transparent !important;
-    color: var(--badge-accent, #0f62fe) !important;
-    text-decoration: none !important;
-  }
+  /* ===========================================================
+     MODE COLORÉ — fidélité totale aperçu → papier (WYSIWYG).
+     Aucun fond n'est neutralisé : entêtes, bandes zébrées, intros
+     et pastilles s'impriment exactement comme à l'écran.
+     =========================================================== */
+  /* (volontairement vide : on conserve tout le rendu coloré) */
 
+  /* ===========================================================
+     MODE NOIR & BLANC — document monochrome, filets francs.
+     =========================================================== */
   .doc-latex.print-mode-bw,
   .doc-latex.print-mode-bw * {
     color: #161616 !important;
+    background: transparent !important;
+    background-color: transparent !important;
   }
-  .doc-latex.print-mode-bw .print-badge {
-    outline: 0 !important;
-  }
+  .doc-latex.print-mode-bw table,
   .doc-latex.print-mode-bw th,
   .doc-latex.print-mode-bw td {
-    border-color: #b8b8b8 !important;
+    border-color: #161616 !important;
   }
   .doc-latex.print-mode-bw .print-doc-header,
   .doc-latex.print-mode-bw .print-exercise-header,
@@ -255,6 +395,18 @@
   .doc-latex.print-mode-bw .print-intro {
     border-color: #161616 !important;
   }
-
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .doc-latex.print-mode-bw .print-badge {
+    background: transparent !important;
+    border: 1px solid #161616 !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+  }
+  .doc-latex.print-mode-bw .print-badge-label,
+  .doc-latex.print-mode-bw .print-badge-number {
+    background: transparent !important;
+    color: #161616 !important;
+  }
+  .doc-latex.print-mode-bw .print-badge-number {
+    border-left: 1px solid #161616 !important;
+  }
 }

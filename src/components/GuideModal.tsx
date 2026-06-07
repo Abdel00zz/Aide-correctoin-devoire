@@ -22,7 +22,7 @@ export function GuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
     }
   ],
   "conseils": {
-    "titre": "Remarques & conseils de correction",
+    "titre": "Remarques & conseils",
     "blocs": [ { "t": "Pivot", "c": "..." } ],
     "erreurs": [ "Piège 1.", "Piège 2." ],
     "strategie": "Corriger par question sur tout le paquet."

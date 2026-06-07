@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import { Devoir, ExamData } from "../types";
-import { 
-  Folder, PlusCircle, Upload, Download, BookOpen, 
-  Search, X, Edit, FileCode, Trash2, Check, ArrowRight 
+import {
+  Folder, PlusCircle, Upload, Download,
+  Search, X, Edit, FileCode, Trash2, Check, ArrowRight
 } from "lucide-react";
+import { DISCIPLINES } from "../config/presets";
+import { CodeEditorModal } from "./dashboard/CodeEditorModal";
+import { BatchExportModal } from "./dashboard/BatchExportModal";
 
 interface DashboardViewProps {
   devoirs: Devoir[];
@@ -199,119 +202,24 @@ export function DashboardView({
   return (
     <div className="max-w-[1250px] mx-auto px-6 py-10 space-y-8 animate-fade-in no-print">
       
-      {/* RAW JSON CODE EDITOR MODAL */}
       {editingCodeDevoirId && (
-        <div className="fixed inset-0 bg-ibm-gray-100/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white border border-ibm-gray-20 rounded-sm shadow-xl max-w-2xl w-full flex flex-col max-h-[85vh]">
-            <div className="px-6 py-4 border-b border-ibm-gray-20 flex justify-between items-center bg-ibm-gray-10">
-              <h3 className="text-sm font-semibold uppercase tracking-wider font-mono text-ibm-gray-100 flex items-center gap-2">
-                <FileCode size={16} className="text-ibm-blue" />
-                <span>Modifier le Code Source (JSON)</span>
-              </h3>
-              <button 
-                onClick={() => setEditingCodeDevoirId(null)}
-                className="text-ibm-gray-80 hover:text-ibm-gray-100 transition-colors p-1 cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            
-            <div className="p-6 flex-1 overflow-y-auto space-y-4">
-              <p className="text-xs text-ibm-gray-80">
-                Vous éditez la structure brute de ce devoir. Assurez-vous d'avoir un format JSON valide conforme au schéma attendu.
-              </p>
-              
-              <textarea
-                className="w-full h-80 p-3 font-mono text-xs bg-ibm-gray-10 border border-ibm-gray-20 rounded-sm focus:border-ibm-blue outline-none resize-none"
-                value={rawCodeText}
-                onChange={(e) => {
-                  setRawCodeText(e.target.value);
-                  setCodeError("");
-                }}
-                spellCheck={false}
-              />
-              
-              {codeError && (
-                <div className="p-3 text-xs text-red-600 bg-red-50 border border-red-200 font-mono">
-                  {codeError}
-                </div>
-              )}
-            </div>
-            
-            <div className="px-6 py-4 border-t border-ibm-gray-20 bg-ibm-gray-10 flex justify-end gap-3">
-              <button
-                onClick={() => setEditingCodeDevoirId(null)}
-                className="px-4 py-2 border border-ibm-gray-20 text-ibm-gray-80 hover:bg-white text-xs font-semibold rounded-sm transition-colors cursor-pointer"
-              >
-                Annuler
-              </button>
-              <button
-                onClick={handleSaveRawCode}
-                className="px-4 py-2 bg-ibm-blue hover:bg-blue-700 text-white text-xs font-semibold rounded-sm transition-colors cursor-pointer"
-              >
-                Enregistrer
-              </button>
-            </div>
-          </div>
-        </div>
+        <CodeEditorModal
+          value={rawCodeText}
+          error={codeError}
+          onChange={(text) => { setRawCodeText(text); setCodeError(""); }}
+          onCancel={() => setEditingCodeDevoirId(null)}
+          onSave={handleSaveRawCode}
+        />
       )}
 
-      {/* BATCH EXPORT MODAL */}
       {isExportBatchModalOpen && (
-        <div className="fixed inset-0 bg-ibm-gray-100/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white border border-ibm-gray-20 rounded-sm shadow-xl max-w-md w-full flex flex-col">
-            <div className="px-6 py-4 border-b border-ibm-gray-20 flex justify-between items-center bg-ibm-gray-10">
-              <h3 className="text-sm font-semibold uppercase tracking-wider font-mono text-ibm-gray-100 flex items-center gap-2">
-                <Download size={16} className="text-ibm-blue" />
-                <span>Exportation Groupée (JSON)</span>
-              </h3>
-              <button 
-                onClick={() => setIsExportBatchModalOpen(false)}
-                className="text-ibm-gray-80 hover:text-ibm-gray-100 transition-colors p-1 cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            
-            <div className="p-6 space-y-4 text-sm">
-              <p className="text-xs text-ibm-gray-80">
-                Vous allez exporter les {devoirs.filter(d => exportSelectionMap[d.id]).length} devoir(s) sélectionné(s) dans un seul fichier JSON de collection de devoirs.
-              </p>
-              
-              <div className="max-h-48 overflow-y-auto border border-ibm-gray-20 rounded-sm p-3 bg-ibm-gray-10 space-y-2">
-                {devoirs.map(d => (
-                  <label key={d.id} className="flex items-center gap-2 text-xs text-ibm-gray-90 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="accent-ibm-blue w-3.5 h-3.5"
-                      checked={exportSelectionMap[d.id] || false}
-                      onChange={(e) => {
-                        setExportSelectionMap(prev => ({ ...prev, [d.id]: e.target.checked }));
-                      }}
-                    />
-                    <span className="truncate font-medium">{d.name}</span>
-                    <span className="text-[10px] font-mono text-ibm-gray-80 flex-shrink-0">({d.tech})</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-            
-            <div className="px-6 py-4 border-t border-ibm-gray-20 bg-ibm-gray-10 flex justify-end gap-3">
-              <button
-                onClick={() => setIsExportBatchModalOpen(false)}
-                className="px-4 py-2 border border-ibm-gray-20 text-ibm-gray-80 hover:bg-white text-xs font-semibold rounded-sm transition-colors cursor-pointer"
-              >
-                Annuler
-              </button>
-              <button
-                onClick={handleBatchExport}
-                className="px-4 py-2 bg-ibm-blue hover:bg-blue-700 text-white text-xs font-semibold rounded-sm transition-colors cursor-pointer"
-              >
-                Exporter la sélection
-              </button>
-            </div>
-          </div>
-        </div>
+        <BatchExportModal
+          devoirs={devoirs}
+          selection={exportSelectionMap}
+          onToggle={(id, checked) => setExportSelectionMap((prev) => ({ ...prev, [id]: checked }))}
+          onCancel={() => setIsExportBatchModalOpen(false)}
+          onExport={handleBatchExport}
+        />
       )}
 
       {/* Header Dashboard section */}
@@ -447,7 +355,7 @@ export function DashboardView({
         <div className="flex items-center gap-2 overflow-x-auto py-0.5 scrollbar-thin">
           <span className="text-[10px] text-ibm-gray-80 font-mono uppercase tracking-wider whitespace-nowrap">Discipline:</span>
           <div className="flex items-center gap-1.5">
-            {["Tous", "Mathématiques", "Sciences", "Physique", "Informatique", "Divers"].map(cat => {
+            {["Tous", ...DISCIPLINES].map(cat => {
               const isActive = selectedTechFilter === cat;
               const count = cat === "Tous" 
                 ? devoirs.length 
@@ -524,11 +432,7 @@ export function DashboardView({
                         className="text-[10px] uppercase font-mono tracking-widest text-ibm-gray-100 bg-white border border-ibm-gray-20 px-1.5 py-0.5 rounded-sm outline-none focus:border-ibm-blue font-semibold"
                         autoFocus
                       >
-                        <option value="Mathématiques">Mathématiques</option>
-                        <option value="Sciences">Sciences</option>
-                        <option value="Physique">Physique</option>
-                        <option value="Informatique">Informatique</option>
-                        <option value="Divers">Divers</option>
+                        {DISCIPLINES.map((d) => <option key={d} value={d}>{d}</option>)}
                       </select>
                     ) : (
                       <span 
@@ -739,11 +643,7 @@ export function DashboardView({
                             className="bg-white border border-ibm-gray-20 text-ibm-gray-100 px-1 py-0.5 rounded-sm outline-none focus:border-ibm-blue font-bold font-mono text-[10px]"
                             autoFocus
                           >
-                            <option value="Mathématiques">Mathématiques</option>
-                            <option value="Sciences">Sciences</option>
-                            <option value="Physique">Physique</option>
-                            <option value="Informatique">Informatique</option>
-                            <option value="Divers">Divers</option>
+                            {DISCIPLINES.map((d) => <option key={d} value={d}>{d}</option>)}
                           </select>
                         ) : (
                           <span 

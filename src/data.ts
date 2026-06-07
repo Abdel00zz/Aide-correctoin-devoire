@@ -252,7 +252,7 @@ export const initialData: ExamData = {
     }
   ],
   "conseils": {
-    "titre": "Remarques & conseils de correction",
+    "titre": "Remarques & conseils",
     "blocs": [
       {
         "t": "Questions-pivots",

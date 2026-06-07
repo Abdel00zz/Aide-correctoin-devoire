@@ -42,9 +42,13 @@ export const COL_META: Record<ColKey, string> = {
   ans: "Réponse / résultat",
 };
 
+/** Poids relatifs de largeur des colonnes (répartis en % parmi les colonnes visibles). */
+export const DEFAULT_COL_WIDTHS: Record<ColKey, number> = { q: 10, b: 9, tech: 46, ans: 35 };
+
 export const DEFAULT_SETTINGS: Settings = {
   show: { q: true, b: true, tech: true, ans: true },
   cols: ["q", "b", "tech", "ans"],
+  colWidths: { ...DEFAULT_COL_WIDTHS },
   fuse: false,
   editMode: false,
   typography: { density: "confort", ...DENSITY_MAP.confort },

@@ -199,6 +199,18 @@ export function SettingsSidebar(props: SettingsSidebarProps) {
                 </div>
               </div>
 
+              <div className="space-y-3">
+                <SectionTitle>Largeur des colonnes</SectionTitle>
+                <p className="text-[11px] text-ibm-gray-80 -mt-1 leading-snug">Répartition proportionnelle de la largeur entre les colonnes affichées.</p>
+                {settings.cols.filter((c) => settings.show[c]).map((c) => (
+                  <div key={c}>
+                    <Slider label={COL_META[c]} min={4} max={70} step={1}
+                      value={settings.colWidths[c]}
+                      onChange={(v) => setSettings((p) => ({ ...p, colWidths: { ...p.colWidths, [c]: v } }))} />
+                  </div>
+                ))}
+              </div>
+
               <div className="space-y-3 bg-ibm-gray-10 p-3 rounded-sm border border-ibm-gray-20">
                 <h3 className="text-xs uppercase tracking-wider font-mono text-ibm-gray-100 font-semibold border-b border-ibm-gray-20 pb-2">Mise en page · impression</h3>
                 <label className="flex items-center justify-between cursor-pointer py-1">

@@ -6,33 +6,37 @@ interface ExerciseBadgeProps {
   kind: TitleKind;
   number: string;
   colors: DocColors;
-  /** Variante compacte (mode fusionné, bandeau vertical). */
-  compact?: boolean;
+  /** Variante verticale (bandeau de gauche du mode fusionné). */
+  vertical?: boolean;
 }
 
 /**
- * Pastille typographique élégante pour un exercice ou un problème.
- * Affiche "EXERCICE · N" ou "PROBLÈME · N" avec un numéro mis en valeur.
+ * Pastille typographique pour un exercice ou un problème.
+ * - Horizontale : "EXERCICE | N" pour l'en-tête des tableaux séparés.
+ * - Verticale : texte orienté bas→haut, propre et centré, pour le bandeau fusionné.
  */
-export function ExerciseBadge({ kind, number, colors, compact }: ExerciseBadgeProps) {
+export function ExerciseBadge({ kind, number, colors, vertical }: ExerciseBadgeProps) {
   if (kind === "none") return null;
-
   const label = kind === "probleme" ? "Problème" : "Exercice";
-  const short = kind === "probleme" ? "PB" : "EX";
 
-  if (compact) {
+  if (vertical) {
     return (
       <span
-        className="inline-flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm select-none whitespace-nowrap"
-        style={{ color: "#fff", backgroundColor: colors.head }}
+        className="inline-flex items-center justify-center font-mono text-[10px] font-bold uppercase tracking-[0.18em] rounded-sm px-1 py-2 select-none whitespace-nowrap"
+        style={{
+          color: "#fff",
+          backgroundColor: colors.head,
+          writingMode: "vertical-rl",
+          transform: "rotate(180deg)",
+        }}
       >
-        {short}{number && <span>·{number}</span>}
+        {label}{number && <span style={{ color: "#fff", opacity: 0.9 }}>&nbsp;·&nbsp;{number}</span>}
       </span>
     );
   }
 
   return (
-    <span className="inline-flex items-stretch rounded-sm overflow-hidden select-none shadow-[0_1px_2px_rgba(0,0,0,0.08)] align-middle">
+    <span className="inline-flex items-stretch rounded-sm overflow-hidden select-none align-middle shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
       <span
         className="inline-flex items-center font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] px-2 py-1 leading-none"
         style={{ color: "#fff", backgroundColor: colors.head }}

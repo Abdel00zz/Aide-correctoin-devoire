@@ -32,6 +32,17 @@ export function DocumentSheet(props: DocumentSheetProps) {
   } = props;
   const { typography: ty, editMode } = settings;
   const cellPad = `${ty.rowPad}px 8px`;
+  const tableStyle: React.CSSProperties = { tableLayout: "fixed", width: "100%" };
+
+  // Largeurs de colonnes : poids relatifs convertis en pourcentages.
+  const totalW = visibleCols.reduce((s, c) => s + (settings.colWidths[c] || 1), 0) || 1;
+  const colWidth = (c: ColKey) => `${(((settings.colWidths[c] || 1) / totalW) * 100).toFixed(2)}%`;
+  const renderColgroup = (withSide: boolean) => (
+    <colgroup>
+      {withSide && <col style={{ width: "2.2rem" }} />}
+      {visibleCols.map((c) => <col key={c} style={{ width: colWidth(c) }} />)}
+    </colgroup>
+  );
 
   const cellStyle = (c: ColKey): React.CSSProperties => ({
     padding: cellPad,
@@ -87,28 +98,30 @@ export function DocumentSheet(props: DocumentSheetProps) {
     );
   };
 
-  // Bandeau vertical "titre" du mode fusionné.
+  // Bandeau vertical de gauche (mode fusionné) : badge seul, centré et orienté
+  // bas→haut. Aucun libellé descriptif accolé (la description reste dans l'intro).
   const renderFusedSide = (ex: Exercise, i: number, rowSpan: number) => {
     const parsed = parseExerciseTitle(ex.titre);
     return (
       <td
         rowSpan={rowSpan}
-        className={`${vBorder(gridStyle, true)} border-l-4 align-middle text-center py-2 w-9`}
+        className={`${vBorder(gridStyle, true)} border-l-2 align-middle text-center p-1`}
         style={{ borderLeftColor: colors.head, backgroundColor: colors.headBg }}
       >
-        {parsed.kind !== "none" && (
-          <div className="mb-2 flex justify-center">
-            <ExerciseBadge kind={parsed.kind} number={parsed.number} colors={colors} compact />
-          </div>
-        )}
-        <div className="[writing-mode:vertical-rl] rotate-180 inline-block font-serif font-semibold text-xs whitespace-nowrap" style={{ color: colors.head }}>
-          <EditableMath value={parsed.kind !== "none" ? parsed.rest : ex.titre || ""} onChange={(v) => updateExo(i, "titre", parsed.kind !== "none" ? composeTitle(parsed, v) : v)} isEditingGlobal={editMode} />
+        <div className="flex flex-col items-center justify-center gap-1.5 h-full">
+          {parsed.kind !== "none" ? (
+            <ExerciseBadge kind={parsed.kind} number={parsed.number} colors={colors} vertical />
+          ) : (
+            <span className="[writing-mode:vertical-rl] rotate-180 font-serif font-semibold text-xs whitespace-nowrap" style={{ color: colors.head }}>
+              <EditableMath value={ex.titre || ""} onChange={(v) => updateExo(i, "titre", v)} isEditingGlobal={editMode} />
+            </span>
+          )}
+          {ex.points != null && (
+            <span className="[writing-mode:vertical-rl] rotate-180 font-mono text-[10px] font-semibold whitespace-nowrap" style={{ color: colors.accent }}>
+              {String(ex.points)} pts
+            </span>
+          )}
         </div>
-        {ex.points != null && (
-          <div className="[writing-mode:vertical-rl] rotate-180 block font-mono text-[10px] mt-2 font-medium" style={{ color: colors.accent }}>
-            <EditableMath value={String(ex.points)} onChange={(v) => updateExo(i, "points", v)} isEditingGlobal={editMode} /> pts
-          </div>
-        )}
       </td>
     );
   };
@@ -154,7 +167,8 @@ export function DocumentSheet(props: DocumentSheetProps) {
                     <EditableMath value={ex.intro} onChange={(v) => updateExo(i, "intro", v)} isEditingGlobal={editMode} tagName="div" />
                   </div>
                 )}
-                <table className={getTableClass(gridStyle)}>
+                <table className={getTableClass(gridStyle)} style={tableStyle}>
+                  {renderColgroup(false)}
                   <thead>
                     <tr className="border-b" style={getHeaderTrStyle(gridStyle, colors)}>
                       {visibleCols.map((c, colIdx) => (
@@ -190,11 +204,12 @@ export function DocumentSheet(props: DocumentSheetProps) {
             ))}
           </div>
         ) : (
-          <div className={gridStyle === "boxed" ? "border border-ibm-gray-20/60 rounded-sm overflow-hidden shadow-sm" : gridStyle === "classic" ? "border border-ibm-gray-20 rounded-sm" : ""}>
-            <table className={getTableClass(gridStyle)}>
+          <div className="rounded-sm overflow-hidden">
+            <table className={getTableClass(gridStyle)} style={tableStyle}>
+              {renderColgroup(true)}
               <thead>
                 <tr className="border-b" style={getHeaderTrStyle(gridStyle, colors)}>
-                  <th className={`w-9 ${vBorder(gridStyle)}`}></th>
+                  <th className={vBorder(gridStyle)}></th>
                   {visibleCols.map((c, colIdx) => (
                     <th key={c} className={getThClass(gridStyle, colIdx === visibleCols.length - 1)} style={{ color: colors.head }}>
                       {COL_META[c]}

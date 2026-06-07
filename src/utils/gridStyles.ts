@@ -51,8 +51,8 @@ export function getThClass(gridStyle: GridStyle, isLast: boolean): string {
 
 export function getTdClass(gridStyle: GridStyle, c: ColKey, isLast: boolean): string {
   const baseAlignment =
-    c === "q" ? "font-mono font-medium w-16" :
-    c === "b" ? "font-mono font-medium text-center w-14" : "";
+    c === "q" ? "font-mono font-medium" :
+    c === "b" ? "font-mono font-medium text-center" : "";
   const base = `align-top ${baseAlignment}`;
 
   switch (gridStyle) {

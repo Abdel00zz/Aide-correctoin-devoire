@@ -46,6 +46,7 @@ export type ColKey = "q" | "b" | "tech" | "ans";
 export interface Settings {
   show: Record<ColKey, boolean>;
   cols: ColKey[];
+  colWidths: Record<ColKey, number>;
   fuse: boolean;
   editMode: boolean;
   typography: {

@@ -74,7 +74,17 @@
 
   /* Compacité d'impression : interlignes resserrés sans toucher l'écran. */
   .doc-latex { line-height: 1.32; }
-  .doc-latex table { width: 100%; }
+  .doc-latex table { width: 100% !important; }
+
+  /* Cadres plus fins et homogènes (évite l'effet « trop gras » en fusionné). */
+  .doc-latex table,
+  .doc-latex th,
+  .doc-latex td { border-color: #bfbfbf !important; }
+  .doc-latex th,
+  .doc-latex td { border-width: 0.5px; }
+
+  /* Accents latéraux discrets à l'impression. */
+  .doc-latex [class*="border-l-"] { border-left-width: 2px !important; }
 
   /* Évite les coupures disgracieuses. */
   tr, .break-inside-avoid { break-inside: avoid; }

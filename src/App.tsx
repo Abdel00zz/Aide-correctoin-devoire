@@ -10,7 +10,7 @@ import { DocumentSheet } from "./components/editor/DocumentSheet";
 import { ChevronLeft, Menu } from "lucide-react";
 import {
   DEFAULT_SETTINGS, DEFAULT_COLORS, DocColors, COLOR_PRESETS, PresetName,
-  DENSITY_MAP, DensityName,
+  DENSITY_MAP, DensityName, DEFAULT_COL_WIDTHS,
 } from "./config/presets";
 import { GridStyle } from "./utils/gridStyles";
 import { useDevoirs } from "./hooks/useDevoirs";
@@ -47,7 +47,7 @@ export default function App() {
   const resetAllStyles = () => {
     setGridStyle("classic");
     setColors(DEFAULT_COLORS);
-    setSettings((p) => ({ ...p, fuse: false, typography: { density: "confort", ...DENSITY_MAP.confort } }));
+    setSettings((p) => ({ ...p, fuse: false, colWidths: { ...DEFAULT_COL_WIDTHS }, typography: { density: "confort", ...DENSITY_MAP.confort } }));
     resetFit();
   };
 

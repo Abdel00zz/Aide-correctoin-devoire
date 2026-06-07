@@ -36,15 +36,39 @@
 .doc-latex table {
   font-variant-numeric: tabular-nums;
 }
+/* Les formules longues ne débordent jamais d'une cellule : on autorise le
+   retour à la ligne plutôt qu'un dépassement horizontal qui casse la grille. */
+.doc-latex td .katex,
+.doc-latex td .katex-display {
+  white-space: normal;
+}
+.doc-latex td,
+.doc-latex th {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 
-/* Apercu ecran du mode d'impression noir & blanc. */
+/* ---------------------------------------------------------------------------
+   Aperçu écran du mode « Noir & blanc » : on reproduit fidèlement le rendu
+   papier monochrome (pastilles détourées, aucun aplat) pour que ce que voit
+   l'utilisateur corresponde exactement à l'impression.
+   --------------------------------------------------------------------------- */
 .doc-latex.print-mode-bw,
 .doc-latex.print-mode-bw * {
   color: #161616 !important;
 }
 .doc-latex.print-mode-bw .print-badge {
-  border-color: #161616 !important;
+  background: transparent !important;
+  border: 1px solid #161616 !important;
   box-shadow: none !important;
+}
+.doc-latex.print-mode-bw .print-badge-label,
+.doc-latex.print-mode-bw .print-badge-number {
+  background: transparent !important;
+  color: #161616 !important;
+}
+.doc-latex.print-mode-bw .print-badge-number {
+  border-left: 1px solid #161616 !important;
 }
 
 @keyframes fade-in {
@@ -54,8 +78,11 @@
 .animate-fade-in { animation: fade-in 0.25s ease-out; }
 
 /* ---------------------------------------------------------------------------
-   Impression : rendu compact qui exploite pleinement les marges haute/basse
-   et latérales définies par l'utilisateur.
+   Impression : le rendu papier doit refléter exactement l'aperçu écran
+   (« branchement » fidèle aperçu → impression). Deux modes :
+     • Coloré      → on conserve tous les fonds, pastilles et accents (WYSIWYG).
+     • Noir & blanc → document monochrome, filets francs, pastilles détourées.
+   Dans les deux cas, les tableaux sont tracés nettement et régulièrement.
    --------------------------------------------------------------------------- */
 @media print {
   @page {
@@ -70,6 +97,12 @@
 
   .no-print { display: none !important; }
 
+  /* Restitution exacte des couleurs et fonds choisis sur le papier. */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   /* La feuille occupe toute la largeur utile, sans cadre ni ombre écran. */
   main { border: 0 !important; box-shadow: none !important; min-height: 0 !important; }
   .sheet-container { overflow: visible !important; transform: none !important; }
@@ -80,88 +113,66 @@
     min-width: 0 !important;
     width: 100% !important;
     transform: none !important;
+    line-height: 1.3 !important;
   }
 
-  /* Compacité d'impression : interlignes resserrés sans toucher l'écran. */
-  .doc-latex { line-height: 1.32; }
-  .doc-latex table { width: 100% !important; }
+  /* On retire uniquement la profondeur « écran » (ombres) : les vrais filets
+     et fonds du document, eux, sont préservés. */
+  .doc-latex *,
+  .doc-latex table { box-shadow: none !important; }
 
-  /* Cadres plus fins et homogènes (évite l'effet « trop gras » en fusionné). */
-  .doc-latex table,
-  .doc-latex th,
-  .doc-latex td { border-color: #bfbfbf !important; }
-  .doc-latex th,
-  .doc-latex td { border-width: 0.5px; }
-
-  /* Impression ouverte : pas de cadre gris exterieur, seulement la grille utile. */
-  .doc-latex * {
-    box-shadow: none !important;
-    border-radius: 0 !important;
-  }
+  /* ===========================================================
+     TABLEAUX — grille nette, régulière et bien tracée.
+     On supprime les filets sous-pixel (0.35px) qui disparaissent
+     à l'impression au profit de traits francs et homogènes.
+     =========================================================== */
   .doc-latex table {
-    border: 0 !important;
-    box-shadow: none !important;
-    overflow: visible !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border-collapse: collapse !important;
     page-break-inside: auto !important;
     break-inside: auto !important;
   }
+  /* Filets internes : gris franc, lisible sur toute imprimante. */
   .doc-latex th,
   .doc-latex td {
-    border-color: #d8d8d8 !important;
-    border-width: 0.35px !important;
+    border-color: #8d8d8d !important;
   }
-  .doc-latex thead th {
-    border-top: 0 !important;
-    border-bottom-color: #8d8d8d !important;
+  /* Cadre extérieur des tableaux encadrés : trait plus appuyé. */
+  .doc-latex table {
+    border-color: #6f6f6f !important;
   }
-  .doc-latex table tr > :first-child { border-left: 0 !important; }
-  .doc-latex table tr > :last-child { border-right: 0 !important; }
-  .doc-latex table tbody:last-of-type tr:last-child > * { border-bottom: 0 !important; }
+  .doc-latex thead th { border-top: 0 !important; }
 
-  /* Accents latéraux discrets à l'impression. */
-  .doc-latex [class*="border-l-"] { border-left-width: 2px !important; }
-
-  /* Évite les coupures disgracieuses. */
-  tr, .break-inside-avoid { break-inside: avoid; }
-  thead { display: table-header-group; } /* répète l'entête sur chaque page */
-  .katex-display { break-inside: avoid; }
-
-  /* Continuite avancee : les exercices et tableaux peuvent couler sur plusieurs pages. */
-  table, tbody, tr, td, th, .break-inside-avoid {
-    page-break-inside: auto !important;
-    break-inside: auto !important;
-  }
+  /* Pagination soignée : entête de tableau répété, pas de coupe disgracieuse. */
+  thead { display: table-header-group; }
   tfoot { display: table-footer-group; }
-  .katex-display,
+  tr, .print-note-row, .break-inside-avoid { break-inside: avoid; }
+  .katex-display { break-inside: avoid; }
   .doc-latex h1,
   .doc-latex h2,
-  .doc-latex h3 {
+  .doc-latex h3,
+  .print-exercise-header {
     break-inside: avoid;
     page-break-after: avoid;
   }
 
-  /* Anti-vide autour des tableaux : le print utilise un flux compact dedie. */
-  .doc-latex {
-    line-height: 1.22 !important;
-  }
+  /* ===========================================================
+     COMPACITÉ D'IMPRESSION (indépendante de l'aperçu écran).
+     =========================================================== */
   .print-doc-header {
     padding-bottom: 5px !important;
     margin-bottom: 7px !important;
     gap: 6px !important;
   }
-  .print-exercise-list {
-    display: block !important;
-    gap: 0 !important;
-  }
+  .print-exercise-list { display: block !important; gap: 0 !important; }
   .print-exercise {
     margin: 0 0 6px !important;
     padding-top: 4px !important;
     break-inside: auto !important;
     page-break-inside: auto !important;
   }
-  .print-exercise:first-child {
-    padding-top: 0 !important;
-  }
+  .print-exercise:first-child { padding-top: 0 !important; }
   .print-exercise-header {
     padding: 3px 7px !important;
     margin-bottom: 2px !important;
@@ -174,23 +185,19 @@
   }
   .print-intro {
     margin: 0 0 2px !important;
-    padding: 3px 7px !important;
+    padding: 3px 9px !important;
     font-size: 1.03em !important;
-    line-height: 1.16 !important;
-    border-left-width: 1.5px !important;
+    line-height: 1.18 !important;
   }
   .print-fused-wrapper {
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
   }
-  .doc-latex table {
-    margin: 0 !important;
-  }
   .doc-latex th,
   .doc-latex td {
-    padding-top: 2.5px !important;
-    padding-bottom: 2.5px !important;
+    padding-top: 2.6px !important;
+    padding-bottom: 2.6px !important;
   }
   .print-note-row td,
   td.print-note-row {
@@ -198,56 +205,26 @@
     padding-bottom: 2px !important;
   }
 
-  /* Force la fidélité des couleurs de fond (bandes, entêtes, badges). */
-  /* Print sans aplats : papier blanc, accents uniquement par texte et filets. */
-  .doc-latex,
-  .doc-latex * {
-    background: transparent !important;
-    background-color: transparent !important;
-  }
-  .print-doc-header,
-  .print-exercise-header,
-  .print-intro {
-    background: transparent !important;
-    background-color: transparent !important;
-  }
-  .print-doc-header {
-    border-bottom-color: currentColor !important;
-  }
-  .print-exercise-header {
-    border-left-color: currentColor !important;
-  }
-  .print-intro {
-    color: #262626 !important;
-  }
-  .print-badge {
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    outline: 0 !important;
-    text-decoration: none !important;
-  }
-  .print-badge-label {
-    background: transparent !important;
-    color: var(--badge-head, #161616) !important;
-    text-decoration: none !important;
-  }
-  .print-badge-number {
-    background: transparent !important;
-    color: var(--badge-accent, #0f62fe) !important;
-    text-decoration: none !important;
-  }
+  /* ===========================================================
+     MODE COLORÉ — fidélité totale aperçu → papier (WYSIWYG).
+     Aucun fond n'est neutralisé : entêtes, bandes zébrées, intros
+     et pastilles s'impriment exactement comme à l'écran.
+     =========================================================== */
+  /* (volontairement vide : on conserve tout le rendu coloré) */
 
+  /* ===========================================================
+     MODE NOIR & BLANC — document monochrome, filets francs.
+     =========================================================== */
   .doc-latex.print-mode-bw,
   .doc-latex.print-mode-bw * {
     color: #161616 !important;
+    background: transparent !important;
+    background-color: transparent !important;
   }
-  .doc-latex.print-mode-bw .print-badge {
-    outline: 0 !important;
-  }
+  .doc-latex.print-mode-bw table,
   .doc-latex.print-mode-bw th,
   .doc-latex.print-mode-bw td {
-    border-color: #b8b8b8 !important;
+    border-color: #161616 !important;
   }
   .doc-latex.print-mode-bw .print-doc-header,
   .doc-latex.print-mode-bw .print-exercise-header,
@@ -255,6 +232,18 @@
   .doc-latex.print-mode-bw .print-intro {
     border-color: #161616 !important;
   }
-
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .doc-latex.print-mode-bw .print-badge {
+    background: transparent !important;
+    border: 1px solid #161616 !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+  }
+  .doc-latex.print-mode-bw .print-badge-label,
+  .doc-latex.print-mode-bw .print-badge-number {
+    background: transparent !important;
+    color: #161616 !important;
+  }
+  .doc-latex.print-mode-bw .print-badge-number {
+    border-left: 1px solid #161616 !important;
+  }
 }

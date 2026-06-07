@@ -1,0 +1,6 @@
+{
+  "name": "Grille de Correction - Studio",
+  "description": "Générateur et éditeur de grilles de correction avec support de formules KaTeX et personnalisation totale inspire de IBM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

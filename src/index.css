@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ibm-blue: #0f62fe;
+  --color-ibm-gray-10: #f4f4f4;
+  --color-ibm-gray-20: #e0e0e0;
+  --color-ibm-gray-80: #393939;
+  --color-ibm-gray-90: #262626;
+  --color-ibm-gray-100: #161616;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-ibm-gray-10 text-ibm-gray-90 antialiased;
+  }
+}
+
+/* Print specific styles to remove UI and adjust layout */
+@media print {
+  @page {
+    /* Set from React dynamically by a style injection, but default here */
+    margin: 12mm;
+  }
+  
+  body {
+    background-color: white !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .page-break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  /* Make sure the math renders cleanly and doesn't get clipped */
+  .katex-display {
+    page-break-inside: avoid;
+  }
+}
